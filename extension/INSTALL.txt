@@ -1,0 +1,10 @@
+MoonPay Orbit - how to install (2 minutes)
+
+1. Unzip the file you downloaded (you are probably looking at the unzipped folder now).
+2. In Chrome, open:  chrome://extensions
+3. Turn on "Developer mode" (switch in the top right corner).
+4. Click "Load unpacked" and select this folder (the one with manifest.json in it).
+5. Open https://x.com/moonpay and press the purple "Launch MoonPay Orbit" button.
+
+Keep this folder: Chrome loads the game from it. If you move or delete it, the extension stops working.
+Source code and safety notes: https://github.com/ardianreffa/moonpay-orbit

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MoonPay Orbit</title>
+<style>
+  @font-face{font-family:"Inter Tight";font-weight:400;src:url(fonts/inter-tight-latin-400-normal.woff2) format("woff2")}
+  @font-face{font-family:"Inter Tight";font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
+  @font-face{font-family:"Inter Tight";font-weight:600;src:url(fonts/inter-tight-latin-600-normal.woff2) format("woff2")}
+  @font-face{font-family:"Inter Tight";font-weight:700;src:url(fonts/inter-tight-latin-700-normal.woff2) format("woff2")}
+</style>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html,body{height:100%;overflow:hidden;background:transparent;color-scheme:dark;font-family:"Inter Tight",system-ui,sans-serif;color:#fff;font-weight:500;letter-spacing:-.01em}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .page{position:absolute;inset:0;display:flex;justify-content:center;background:#000}
+  .col{width:600px;max-width:100%;border-left:1px solid #2f3336;border-right:1px solid #2f3336}
+  .banner{height:200px;background:linear-gradient(180deg,#2a0d6e 0%,#6a2cf0 55%,#b58cff 70%,#3b157f 100%)}
+  .avatar{width:134px;height:134px;border-radius:12px;background:#7b2ff7;border:4px solid #000;margin:-67px 0 0 16px;position:relative}
+  .avatar:before{content:"";position:absolute;width:54px;height:54px;border-radius:50%;background:#fff;left:26px;top:48px}
+  .avatar:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;left:84px;top:26px}
+  .line{height:12px;border-radius:6px;background:#202327;margin:14px 16px}
+  .line.big{height:20px;width:180px;background:#e7e9ea}
+  .post{height:120px;border-top:1px solid #2f3336;margin-top:22px}
+  .veil{position:absolute;inset:0;background:rgba(18,8,40,.28);backdrop-filter:blur(7px) saturate(125%);-webkit-backdrop-filter:blur(7px) saturate(125%)}
+  canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hit{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,80,30,0) 45%,rgba(255,70,20,.4) 100%);transition:opacity .5s}
+  .hit.on{opacity:1;transition:none}
+</style>
+</head>
+<body class="pre">
+<canvas id="gl"></canvas>
+<div class="hit" id="hit"></div>
+
+<style>
+  .pre #gl,.pre #hud{visibility:hidden}
+  .intro{position:absolute;inset:0;z-index:20;display:none;pointer-events:none}
+  .intro.on{display:block}
+  .ip{position:absolute;inset:0;background:#7b2ff7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;clip-path:circle(0% at 50% 50%);
+    animation:ipIn .55s cubic-bezier(.2,.8,.2,1) forwards,ipOut .6s 2.25s cubic-bezier(.6,0,.4,1) forwards}
+  @keyframes ipIn{to{clip-path:circle(80% at 50% 50%)}}
+  @keyframes ipOut{from{clip-path:circle(80% at 50% 50%)}to{clip-path:circle(0% at 50% 50%)}}
+  .lg{position:relative;width:120px;height:92px}
+  .lg i{position:absolute;border-radius:50%;background:#fff}
+  .lg .big{left:0;top:22px;width:70px;height:70px;animation:bigGo .6s 1.45s ease forwards}
+  .lg .dot{left:86px;top:0;width:26px;height:26px;animation:dotGo .8s 1.4s cubic-bezier(.5,0,.2,1) forwards}
+  @keyframes bigGo{to{transform:scale(.6);opacity:0}}
+  @keyframes dotGo{35%{transform:translate(-20px,-30px) scale(1.25);background:#fff}100%{transform:translate(26vw,22vh) scale(.7);background:#c9a6ff;opacity:0}}
+  .ip h1{font-weight:700;font-size:clamp(56px,11vw,168px);letter-spacing:-.055em;line-height:.88;text-align:center;color:#fff}
+  .ip h1 span{display:block;opacity:0;transform:translateY(50px);animation:up .55s cubic-bezier(.2,.8,.2,1) forwards}
+  .ip h1 span:first-child{animation-delay:.3s}.ip h1 span:last-child{animation-delay:.45s}
+  .ip p{font-size:clamp(15px,1.6vw,20px);font-weight:500;opacity:0;animation:up .5s .7s forwards;color:#efe6ff}
+  @keyframes up{to{opacity:1;transform:none}}
+</style>
+<div class="intro" id="intro"><div class="ip">
+  <div class="lg"><i class="big"></i><i class="dot"></i></div>
+  <h1><span>MoonPay</span><span>Orbit</span></h1>
+  <p>Collect crypto. Dodge gas fees. 60 seconds.</p>
+</div></div>
+
+<style>
+  .glass{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.34);
+    backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 34px rgba(30,0,80,.38)}
+  .hud{position:absolute;inset:0;pointer-events:none}
+  .tl{position:absolute;left:24px;top:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  .score{border-radius:22px;padding:10px 22px 12px}
+  .score small{display:block;font-size:12px;opacity:.75}
+  .score b{font-weight:600;font-size:40px;letter-spacing:-.04em;line-height:1.05}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border-radius:999px;padding:7px 13px;font-size:14px;display:flex;align-items:center;gap:7px}
+  .dot{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700}
+  .feed{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .fi{border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;display:flex;gap:7px;align-items:center;animation:fin 1.7s ease forwards}
+  .fi.bad{background:linear-gradient(180deg,rgba(255,90,40,.45),rgba(255,90,40,.2));border-color:rgba(255,160,120,.6)}
+  @keyframes fin{0%{opacity:0;transform:translateX(-14px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+  .tr{position:absolute;right:24px;top:22px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:260px}
+  .timer{border-radius:999px;padding:11px 22px;font-weight:600;font-size:28px;letter-spacing:-.03em;display:flex;gap:10px;align-items:center}
+  .ring{width:22px;height:22px;border-radius:50%;background:conic-gradient(#fff var(--p,100%),rgba(255,255,255,.2) 0)}
+  .stat{border-radius:16px;padding:8px 14px 8px 10px;display:flex;gap:10px;align-items:center;font-size:14px;transition:opacity .3s}
+  .stat em{display:block;font-style:normal;opacity:.7;font-size:12px}
+  .shield{width:30px;height:34px;flex:none}
+  .feat{width:100%;border-radius:20px;padding:12px 14px;display:none;gap:12px;align-items:flex-start}
+  .feat.on{display:flex;animation:pop .35s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+  .feat .ico{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+  .feat small{display:block;font-size:11px;opacity:.7}
+  .feat b{display:block;font-size:17px;font-weight:600;letter-spacing:-.02em}
+  .feat p{font-size:13px;opacity:.85;margin-top:2px}
+  .feat .fx{font-size:12px;font-weight:600;margin-top:6px;color:#ffd79a}
+  .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#fff;width:100%}
+  .brand{position:absolute;left:50%;top:28px;transform:translateX(-50%);font-weight:600;font-size:17px;letter-spacing:-.02em;display:flex;gap:8px;align-items:center}
+  .hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);border-radius:999px;padding:11px 20px;font-size:15px;display:flex;gap:10px;align-items:center;white-space:nowrap}
+  .key{border:1px solid rgba(255,255,255,.55);border-radius:7px;padding:1px 8px;font-size:13px}
+  .spark{color:#c9a6ff}
+  .note{position:absolute;right:16px;bottom:12px;font-size:12px;opacity:.55}
+  .btmL{position:absolute;left:20px;bottom:24px;display:flex;gap:8px;pointer-events:auto}
+  .btmR{left:auto;right:20px;bottom:38px}
+  .warn{position:absolute;left:50%;top:96px;transform:translateX(-50%);border-radius:999px;padding:9px 18px;font-size:15px;font-weight:600;background:linear-gradient(180deg,rgba(255,90,40,.5),rgba(255,90,40,.22));border-color:rgba(255,170,130,.7);display:none;animation:blink .5s ease-in-out infinite alternate}
+  .warn.on{display:block}
+  @keyframes blink{from{opacity:1}to{opacity:.55}}
+  .skip{pointer-events:auto;border-radius:999px;padding:10px 16px;color:#fff;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
+  @media (max-width:720px){.brand{display:none}.score b{font-size:30px}.timer{font-size:20px}.hint{font-size:13px;bottom:80px}.tr{width:200px}}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ff0b0"/><stop offset="1" stop-color="#139c6b"/></linearGradient>
+  <symbol id="shieldIco" viewBox="0 0 30 34"><path d="M15 1.5 27.5 6v9.2c0 8-5.3 13.6-12.5 17.3C7.8 28.8 2.5 23.2 2.5 15.2V6Z" fill="url(#sg)" stroke="rgba(255,255,255,.85)" stroke-width="1.5"/><path d="M15 4.5 24.5 8v7.2c0 6.2-4 10.7-9.5 13.8" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><text x="15" y="22" text-anchor="middle" font-family="Arial" font-weight="700" font-size="15" fill="#fff">$</text></symbol>
+</defs></svg>
+<div class="hud" id="hud">
+  <div class="tl">
+    <div class="glass score"><small>Score</small><b id="score">0</b></div>
+    <div class="chips">
+      <div class="glass chip"><span class="dot" style="background:#f7931a">₿</span><span id="c0">0</span></div>
+      <div class="glass chip"><span class="dot" style="background:#627eea">Ξ</span><span id="c1">0</span></div>
+      <div class="glass chip"><span class="dot" style="background:linear-gradient(135deg,#9945ff,#14f195)">◎</span><span id="c2">0</span></div>
+    </div>
+    <div class="feed" id="feed"></div>
+  </div>
+  <div class="brand"><span class="spark">✦</span>MoonPay Orbit</div>
+  <div class="tr">
+    <div class="glass timer"><span class="ring" id="ring"></span><span id="time">1:00</span></div>
+    <div class="glass stat" id="pShield"><svg class="shield"><use href="#shieldIco"/></svg><span><span id="shTitle">Shield active</span><em id="shSub">Blocks 1 gas fee</em></span></div>
+    <div class="glass stat" id="pSlow" style="display:none"><span style="font-size:20px;width:30px;text-align:center">🐢</span><span>Slowed by gas<em id="slowSub">−20% speed</em></span></div>
+    <div class="glass feat" id="feat">
+      <span class="ico" id="fIco"></span>
+      <span style="flex:1">
+        <small>MoonPay feature</small><b id="fTitle"></b><p id="fDesc"></p><div class="fx" id="fFx"></div>
+        <div class="bar"><i id="fBar"></i></div>
+      </span>
+    </div>
+  </div>
+  <div class="glass hint"><span class="spark">✦</span>Click or press <span class="key">Space</span> to switch orbit</div>
+  <div class="btmL"><button class="glass skip" id="restart">↻ Restart</button><button class="glass skip" id="closeBtn">✕ Close <span class="key" style="margin-left:4px">Esc</span></button></div>
+  <div class="btmL btmR"><button class="glass skip" id="sfxBtn" aria-pressed="true">🔊 SFX</button><button class="glass skip" id="musBtn" aria-pressed="true">🎵 Music</button></div>
+  <div class="glass warn" id="warn">⚠ Meteor shower incoming</div>
+  <div class="note">Unofficial fan concept · not affiliated with MoonPay</div>
+</div>
+
+<style>
+  .over{position:absolute;inset:0;display:none;place-items:center;padding:20px;background:rgba(8,3,20,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:auto}
+  .over.on{display:grid}
+  .panel{width:min(900px,100%);border-radius:28px;padding:26px 28px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px 28px;background:linear-gradient(180deg,rgba(40,20,80,.72),rgba(16,8,34,.82))}
+  @media (max-width:780px){.panel{grid-template-columns:1fr}}
+  .phead{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .phead h2{font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1.05}
+  .phead p{opacity:.72;font-size:15px;margin-top:4px}
+  .best{text-align:right}
+  .best small{display:block;font-size:12px;opacity:.7}
+  .best b{font-size:30px;font-weight:600;letter-spacing:-.03em}
+  #cardImg{width:100%;display:block;border-radius:18px;border:1px solid rgba(255,255,255,.28);aspect-ratio:16/9;object-fit:cover;background:#0d0620}
+  .acts{display:flex;gap:10px;margin-top:14px}
+  .acts .btn{flex:1;justify-content:center}
+  .acts #closeBtn2{flex:none;width:48px;padding:0}
+  .empty{opacity:.6;font-size:14px;padding:10px}
+  .row .av{background-size:cover;background-position:center}
+  .ok{color:#b8f5d6;font-size:13px;margin-top:8px;min-height:18px}
+  .form label{font-size:14px;opacity:.8;display:block;margin-bottom:8px}
+  .frow{display:flex;gap:8px}
+  .field{flex:1;display:flex;align-items:center;border-radius:14px;padding:0 14px;min-height:48px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3)}
+  .field span{opacity:.6;font-size:16px}
+  .field input{flex:1;background:none;border:0;color:#fff;font:inherit;font-size:16px;padding:12px 6px;outline:none;width:100%}
+  .field:focus-within{border-color:#c9a6ff;box-shadow:0 0 0 3px rgba(155,92,255,.35)}
+  .err{color:#ffb4b4;font-size:13px;min-height:18px;margin-top:6px}
+  .btn{border-radius:999px;min-height:48px;padding:0 20px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+  .btn.main{background:#fff;color:#1a0a3d;border-color:#fff}
+  .btn:focus-visible{outline:3px solid #c9a6ff;outline-offset:2px}
+  .lb h3{font-size:15px;font-weight:600;margin:4px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+  .lb h3 small{font-weight:500;opacity:.55;font-size:12px}
+  #board{position:relative;max-height:186px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(201,166,255,.5) transparent;padding-right:4px;margin-right:-4px}
+  .row{display:grid;grid-template-columns:20px 28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;border-radius:12px;font-size:14px}
+  .row + .row{border-top:1px solid rgba(255,255,255,.07)}
+  .row.me{background:rgba(155,92,255,.32);border:1px solid rgba(201,166,255,.55)}
+  .row.me + .row{border-top-color:transparent}
+  .row span:first-child{opacity:.6}
+  .row .av{width:28px;height:28px;border-radius:50%;background:#7b2ff7;border:1px solid rgba(255,255,255,.8);display:grid;place-items:center;font-weight:700;font-size:12px}
+  .row b{font-weight:600}
+  .learn{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.12);padding-top:16px}
+  .learn h3{font-size:13px;font-weight:500;opacity:.7;margin-bottom:10px}
+  .lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+  .lgrid div{border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.35}
+  .lgrid b{display:block;font-size:14px;font-weight:600;margin-bottom:2px}
+</style>
+<div class="over" id="over">
+  <div class="glass panel">
+    <div class="phead">
+      <div><h2>Time's up</h2><p>Share your run and climb the leaderboard.</p></div>
+      <div class="best"><small>This run</small><b id="runScore">0</b></div>
+    </div>
+    <div>
+      <img id="cardImg" alt="Your MoonPay Orbit share card">
+      <div class="acts">
+        <a class="btn main" id="shareBtn" target="_blank" rel="noopener" href="#">Share on X</a>
+        <button class="btn" type="button" id="again">↻ Play again</button>
+        <button class="btn" type="button" id="closeBtn2" aria-label="Close game">✕</button>
+      </div>
+      <div class="ok" id="ok"></div>
+    </div>
+    <div>
+      <form class="form" id="form" novalidate>
+        <label for="user">Your X username</label>
+        <div class="frow">
+          <div class="field"><span>@</span><input id="user" autocomplete="off" spellcheck="false" placeholder="ardianreffa" maxlength="15"></div>
+          <button class="btn" type="submit">Submit</button>
+        </div>
+        <div class="err" id="err"></div>
+      </form>
+      <div class="lb">
+        <h3>Leaderboard <small id="lbNote">Global</small></h3>
+        <div id="board"></div>
+      </div>
+    </div>
+    <div class="learn">
+      <h3>MoonPay features you used this run</h3>
+      <div class="lgrid" id="learn"></div>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

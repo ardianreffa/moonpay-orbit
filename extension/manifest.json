@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "MoonPay Orbit (unofficial fan game)",
+  "short_name": "MoonPay Orbit",
+  "version": "1.0.0",
+  "description": "A 60-second 3D orbit game that appears only on the @moonpay X profile. Unofficial fan project, not affiliated with MoonPay.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://unavatar.io/*",
+    "http://150.109.24.35:8787/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "game.html",
+        "game.js",
+        "fonts/*"
+      ],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_title": "MoonPay Orbit \u2014 open x.com/moonpay to play",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  }
+}

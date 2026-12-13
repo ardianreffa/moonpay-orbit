@@ -1,0 +1,60 @@
+/* ---------- sky ---------- */
+#mpo-sky{position:fixed;inset:0;pointer-events:none;z-index:2147482000;overflow:hidden}
+#mpo-sky i{position:absolute;background:#fff;opacity:0;animation:mpo-tw 3s ease-in-out infinite;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+#mpo-sky i:nth-child(3n){background:#c9a6ff}
+#mpo-sky i:nth-child(5n){background:#9fd0ff}
+@keyframes mpo-tw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:.9;transform:scale(1) rotate(45deg)}}
+
+/* meteor: spinning rock with a fire tail */
+.mpo-met{position:absolute;left:0;top:0;width:var(--s);height:var(--s);will-change:transform}
+.mpo-met .rock{position:absolute;inset:0;border-radius:46% 54% 50% 50% / 52% 46% 54% 48%;
+  background:radial-gradient(circle at 34% 30%,#ffd2a1 0 8%,#e0742f 22%,#7a2c16 55%,#2a1210 100%);
+  box-shadow:inset -6px -6px 10px rgba(0,0,0,.55),inset 3px 3px 6px rgba(255,220,180,.35),0 0 18px 6px rgba(255,110,40,.55),0 0 40px 14px rgba(255,80,20,.25);
+  animation:mpo-spin 1.4s linear infinite}
+.mpo-met .rock::before,.mpo-met .rock::after{content:"";position:absolute;border-radius:50%;background:rgba(40,12,8,.55);box-shadow:inset 1px 1px 2px rgba(0,0,0,.6)}
+.mpo-met .rock::before{width:26%;height:22%;left:52%;top:20%}
+.mpo-met .rock::after{width:18%;height:16%;left:24%;top:58%}
+.mpo-met .tail{position:absolute;right:50%;top:50%;width:calc(var(--s) * 6);height:calc(var(--s) * .7);transform:translateY(-50%);
+  border-radius:50% 0 0 50%;background:linear-gradient(90deg,rgba(255,80,20,0),rgba(255,120,40,.45) 55%,rgba(255,210,140,.9));filter:blur(3px)}
+@keyframes mpo-spin{to{transform:rotate(360deg)}}
+
+/* UFO: glass dome, metal saucer, blinking rim lights, soft beam */
+.mpo-ufo{position:absolute;left:0;top:0;will-change:transform}
+.mpo-ufo .bob{position:relative;width:120px;height:70px;transform:scale(var(--k));animation:mpo-bob 2.6s ease-in-out infinite}
+.mpo-ufo .dome{position:absolute;left:34px;top:0;width:52px;height:36px;border-radius:50% 50% 40% 40% / 70% 70% 30% 30%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95) 0 10%,rgba(201,166,255,.75) 30%,rgba(110,60,220,.55) 70%,rgba(60,20,140,.6));
+  box-shadow:inset 0 -4px 8px rgba(40,10,90,.5),0 0 16px rgba(180,130,255,.6)}
+.mpo-ufo .disc{position:absolute;left:0;top:26px;width:120px;height:30px;border-radius:50%;
+  background:linear-gradient(180deg,#f4f2fb 0%,#b9b4c9 40%,#6d6880 70%,#3b3748 100%);
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.8),inset 0 -5px 8px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.5),0 0 24px rgba(155,92,255,.45)}
+.mpo-ufo .disc b{position:absolute;top:14px;width:8px;height:8px;border-radius:50%;background:#ffe07a;box-shadow:0 0 8px 2px #ffcc33;animation:mpo-blink 1.2s steps(2) infinite}
+.mpo-ufo .disc b:nth-child(1){left:14px}.mpo-ufo .disc b:nth-child(2){left:35px;animation-delay:.2s;background:#b98cff;box-shadow:0 0 8px 2px #9b5cff}
+.mpo-ufo .disc b:nth-child(3){left:56px;animation-delay:.4s}.mpo-ufo .disc b:nth-child(4){left:77px;animation-delay:.6s;background:#b98cff;box-shadow:0 0 8px 2px #9b5cff}
+.mpo-ufo .disc b:nth-child(5){left:98px;animation-delay:.8s}
+.mpo-ufo .beam{position:absolute;left:30px;top:48px;width:60px;height:90px;clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,rgba(201,166,255,.55),rgba(201,166,255,0));animation:mpo-beam 3.2s ease-in-out infinite}
+@keyframes mpo-bob{0%,100%{transform:scale(var(--k)) translateY(0) rotate(-4deg)}50%{transform:scale(var(--k)) translateY(-10px) rotate(4deg)}}
+@keyframes mpo-blink{50%{opacity:.25}}
+@keyframes mpo-beam{0%,60%,100%{opacity:0}75%{opacity:1}}
+
+/* ---------- launch button ---------- */
+#mpo-launch{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147482001;display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;
+  padding:0 24px 0 18px;min-height:52px;border-radius:999px;cursor:pointer;color:#fff;font:700 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em;white-space:nowrap;
+  background:linear-gradient(180deg,#9b5cff,#6e28e6);border:1px solid rgba(255,255,255,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px rgba(123,47,247,.5);animation:mpo-pulse 2.4s ease-in-out infinite}
+#mpo-launch:hover{filter:brightness(1.1)}
+#mpo-launch:focus-visible{outline:3px solid #c9a6ff;outline-offset:3px}
+#mpo-launch .dot{width:18px;height:18px;border-radius:50%;background:#fff;position:relative;flex:none}
+#mpo-launch .dot::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;right:-8px;top:-5px}
+@keyframes mpo-pulse{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px rgba(123,47,247,.5)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 36px rgba(155,92,255,.9)}}
+
+/* ---------- game overlay ---------- */
+html.mpo-open #mpo-launch{visibility:hidden}
+#mpo-veil{position:fixed;inset:0;z-index:2147483000;background:rgba(18,8,40,.28);backdrop-filter:blur(7px) saturate(125%);-webkit-backdrop-filter:blur(7px) saturate(125%)}
+#mpo-game{position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:2147483001;background:transparent;color-scheme:dark}
+
+#mpo-toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:2147483002;padding:12px 18px;border-radius:999px;
+  background:#7b2ff7;color:#fff;font:600 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+
+@media (prefers-reduced-motion:reduce){#mpo-sky i,#mpo-launch{animation:none}#mpo-sky i{opacity:.6}}

@@ -1,0 +1,13 @@
+{
+  "name": "moonpay-orbit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unofficial fan-made Chrome extension game for the @moonpay X profile",
+  "scripts": {
+    "build": "esbuild source/game-src.js --bundle --minify --format=iife --target=chrome110 --outfile=extension/game.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.160.0"
+  }
+}

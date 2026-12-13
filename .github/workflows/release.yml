@@ -1,0 +1,38 @@
+# Builds the extension from source on GitHub's servers, proves the committed game.js
+# matches the source, and publishes a zip with a SHA-256 checksum and a signed build
+# provenance attestation (anyone can verify it with: gh attestation verify <zip> -R <owner>/<repo>).
+name: Verified release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Build game.js from source
+        run: npm run build
+      - name: Check committed game.js matches the source
+        run: git diff --exit-code extension/game.js
+      - name: Zip the extension
+        run: |
+          cd extension && zip -qr ../moonpay-orbit-extension.zip . && cd ..
+          sha256sum moonpay-orbit-extension.zip | tee SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: moonpay-orbit-extension.zip
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: |
+            moonpay-orbit-extension.zip
+            SHA256SUMS.txt
