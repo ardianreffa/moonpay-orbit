@@ -40,7 +40,7 @@ Open the [@moonpay](https://x.com/moonpay) profile on X, press the purple **Laun
 - Each release ships `SHA256SUMS.txt`. On a Mac: `shasum -a 256 moonpay-orbit-extension.zip` must print the same value.
 - Each zip has a signed build provenance attestation from GitHub. Check it with the GitHub CLI:
   `gh attestation verify moonpay-orbit-extension.zip -R ardianreffa/moonpay-orbit`
-- Independent malware scan: see the VirusTotal report linked in the latest release notes.
+- Independent malware scan: [VirusTotal report for the v1.0.0 zip](https://www.virustotal.com/gui/file/fa7ac5abceb08e05abe96a828352aa505eff665fa0be5b3b8bb1632b73b048ca) — 0 of 64 security vendors flagged it (SHA-256 fa7ac5ab…b048ca, same as SHA256SUMS.txt).
 
 Build it yourself: `npm install && npm run build`
 
